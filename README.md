@@ -8,7 +8,7 @@ Un serveur multimédia auto-hébergé pour organiser et regarder vos films, sér
 
 <br>
 
-![Version](https://img.shields.io/badge/serveur-1.2.6-16BFB5?style=flat-square)
+![Version](https://img.shields.io/badge/serveur-1.2.7-16BFB5?style=flat-square)
 ![Self Hosted](https://img.shields.io/badge/self--hosted-oui-16BFB5?style=flat-square)
 ![Platform](https://img.shields.io/badge/apps-Windows%20%7C%20Android%20%7C%20Android%20TV%20%7C%20Web-16BFB5?style=flat-square)
 
@@ -32,6 +32,8 @@ Vos fichiers restent chez vous : pas de compte en ligne obligatoire, pas de clou
 - **Reconnaissance automatique** des films, séries, saisons et épisodes, avec affiches, fonds, résumés, genres et distribution.
 - **Plusieurs médiathèques** : films, séries, dessins animés, documentaires, concerts et spectacles, fichiers personnels.
 - **Navigation rapide** : tri, filtres par genre, décennie et « non vus », barre alphabétique, taille des vignettes réglable.
+- **Page de chaque épisode** et **bandes-annonces** des films et séries (ouvertes dans YouTube).
+- **Miniatures anti-spoil** (facultatif, par profil) : l'image des épisodes pas encore regardés est floutée.
 - **Pages acteurs** avec leur filmographie présente sur votre serveur.
 - **Correction de l'identification** quand un titre a été mal reconnu.
 - **Badges de qualité** (résolution, HDR, audio) et sous-titres intégrés ou externes.
@@ -40,13 +42,16 @@ Vos fichiers restent chez vous : pas de compte en ligne obligatoire, pas de clou
 ### Lecture
 - **Lecture directe** : les fichiers sont envoyés tels quels, sans réencodage ni perte de qualité.
 - **Conversion facultative** avec ffmpeg pour les appareils qui ne lisent pas un format.
+- **Choix de la qualité** (Originale, 1080p, 720p, 480p) : demande ffmpeg et le réglage « Réencoder la vidéo si nécessaire » sur le serveur.
+- **Passer l'intro et le générique** : d'un bouton, ou automatiquement. Le serveur les repère tout seul avec la formule VIP ; les chapitres de vos fichiers suffisent sinon.
+- **Son normalisé** (facultatif) : volume rapproché entre dialogues et scènes bruyantes.
 - **Reprise de lecture** et rangée « Continuer à regarder ».
 - **Épisode suivant** automatique, lecture aléatoire ou en boucle.
 - **Liste « À voir »** et historique de visionnage.
 
 ### Comptes et profils
 - **Plusieurs utilisateurs**, chacun avec sa progression, son accueil personnalisé et sa photo de profil.
-- **Contrôle parental** : limite d'âge par compte, à partir des classifications des films et séries.
+- **Contrôle parental** (VIP) : limite d'âge par compte, à partir des classifications des films et séries.
 - **Gestion des droits** : administrateur, utilisateurs, téléchargements autorisés ou non.
 
 ### Accès à distance
@@ -61,19 +66,20 @@ Vos fichiers restent chez vous : pas de compte en ligne obligatoire, pas de clou
 - **Android TV** : application pensée pour la télécommande, avec menus par appui long et écran d'accueil personnalisé.
 
 ### Administration
-- **Tableau de bord** et suivi de l'activité en cours.
+- **Tableau de bord**, et page **Activité** (VIP) : lectures en cours, débit, processeur, historique et statistiques.
+- **Sauvegarde et restauration** (VIP) depuis le navigateur.
 - **Sauvegardes automatiques** de la base, chaque nuit et avant chaque migration.
 - **Mises à jour automatiques et signées** : le serveur et les applications proposent la nouvelle version, l'utilisateur accepte ou refuse. Chaque fichier est vérifié par signature numérique avant installation.
 
 ### Formules
 - **Gratuite** : toutes les fonctions essentielles de la médiathèque.
-- **VIP** : fonctions avancées, dont le téléchargement de vidéos pour les regarder hors ligne.
+- **VIP** : comptes supplémentaires, accès à distance, contrôle parental, repérage des intros et génériques, Activité, sauvegarde et restauration, icônes des médiathèques, téléchargement de vidéos pour les regarder hors ligne.
 
 ## Plateformes
 
 | Composant | Plateformes |
 |:---|:---|
-| Serveur | NAS (Linux ARM64, testé sur TerraMaster), Linux x86-64, Windows, Docker |
+| Serveur | NAS (Linux ARM64, testé sur TerraMaster ; Synology DSM 7), Linux x86-64, Windows, Docker |
 | Applications | Navigateur web, Windows, Android, Android TV |
 
 ## Téléchargement
@@ -87,6 +93,7 @@ Toutes les versions sont disponibles dans la section **[Releases](https://github
 | `custode-tv-x.y.z.apk` | Application Android TV |
 | `custode-server-linux-arm64` | Serveur pour NAS ARM64 |
 | `custode-linux-amd64.tar.gz` | Serveur Linux standard (avec service systemd) |
+| `custode-x.y.z-synology-x86_64.spk` / `custode-x.y.z-synology-armv8.spk` | Serveur pour NAS Synology (DSM 7), Intel/AMD / ARM 64 bits |
 | `custode-server-windows-amd64.exe` | Serveur Windows |
 
 Une fois installés, le serveur et les applications vous préviennent eux-mêmes des nouvelles versions.
@@ -113,6 +120,8 @@ Choisissez la machine qui contient vos vidéos et qui reste allumée.
 | PC Windows | `custode-server-windows-amd64.exe` |
 | PC ou serveur Linux (Intel/AMD) | `custode-linux-amd64.tar.gz` |
 | NAS ARM 64 bits (TerraMaster, etc.) | `custode-server-linux-arm64` |
+| NAS Synology (DSM 7), Intel/AMD | `custode-x.y.z-synology-x86_64.spk` |
+| NAS Synology (DSM 7), ARM 64 bits | `custode-x.y.z-synology-armv8.spk` |
 
 <details>
 <summary><b>Windows</b></summary>
@@ -171,12 +180,29 @@ Les données du serveur (base, images) sont rangées dans le dossier `data` à c
 
 </details>
 
+<details>
+<summary><b>Synology (DSM 7)</b></summary>
+
+1. Choisissez le bon fichier selon le processeur de votre modèle : `custode-x.y.z-synology-x86_64.spk` pour un processeur Intel/AMD, `custode-x.y.z-synology-armv8.spk` pour un processeur ARM 64 bits. Pour le savoir, consultez sur le site de Synology la page « Quel type de processeur mon Synology NAS possède-t-il ? ». Les modèles ARM 32 bits ne sont pas pris en charge.
+2. Ouvrez le **Centre de paquets**, cliquez sur **Installation manuelle**, choisissez le fichier `.spk` et suivez l'assistant.
+3. Donnez au paquet l'accès à vos vidéos : il tourne sous son propre compte système `custode`. Dans **Panneau de configuration > Dossier partagé**, sélectionnez votre dossier de vidéos, **Modifier > Autorisations**, choisissez dans le menu déroulant **Utilisateurs système interne**, puis réglez `custode` sur **Lecture seule**. Répétez pour chaque dossier de vidéos.
+4. Ouvrez Custode avec le bouton **Ouvrir** du Centre de paquets, ou à l'adresse **http://adresse-du-nas:18096**.
+
+Le serveur propose la nouvelle version et s'installe tout seul une fois que vous l'acceptez. Installer un `.spk` plus récent par-dessus fonctionne aussi. Désinstaller le paquet supprime la base de données et les images de Custode, mais jamais vos vidéos. Désinstaller le paquet supprime aussi les sauvegardes nocturnes (même dossier de données) et donne un nouvel identifiant au serveur : après une réinstallation, redemandez votre licence VIP pour la lier de nouveau.
+
+</details>
+
 ### 2. Premier lancement
 
-1. À la première ouverture, créez le **compte administrateur** (nom et mot de passe).
-2. Ajoutez une **médiathèque** : son type (films, séries…) et son dossier, choisi avec le sélecteur intégré.
-3. Custode analyse les fichiers et récupère affiches, résumés et distribution. Comptez quelques minutes pour une grande collection.
-4. Dans **Utilisateurs**, créez un compte pour chaque membre de la famille.
+À la première ouverture, un assistant en 5 étapes vous guide (vous pouvez le passer, il reprend là où vous l'avez laissé) :
+
+1. **Bienvenue**.
+2. Créez le **compte administrateur** (nom et mot de passe).
+3. **Vos vidéos** : ajoutez une médiathèque, son type (films, séries…) et son dossier, choisi avec le sélecteur intégré.
+4. **Clé TMDB** (facultative, voir ci-dessous).
+5. **C'est prêt**.
+
+Ensuite, Custode analyse les fichiers et récupère affiches, résumés et distribution. Comptez quelques minutes pour une grande collection. Dans **Utilisateurs**, créez un compte pour chaque membre de la famille.
 
 <details>
 <summary><b>Recommandé : votre clé TMDB gratuite (affiches, résumés et logos plus complets)</b></summary>
@@ -231,7 +257,8 @@ L'administration du serveur reste accessible uniquement depuis le réseau de la 
 
 - **Le serveur n'apparaît pas dans l'application** : vérifiez que les deux sont sur le même réseau et que le port `18097/udp` n'est pas bloqué, ou saisissez l'adresse à la main.
 - **Un film est mal reconnu** : ouvrez sa fiche, puis **Corriger l'identification**.
-- **Mot de passe administrateur oublié** : sur la page de connexion du site, depuis le réseau de la maison, choisissez **Mot de passe oublié ?** (à partir de la prochaine version).
+- **Mot de passe administrateur oublié** : sur la page de connexion du site, depuis le réseau de la maison, choisissez **Mot de passe oublié ?**.
+- **Les qualités réduites sont grisées** : le lecteur indique pourquoi. Il faut ffmpeg sur le serveur, puis activer **Réencoder la vidéo si nécessaire** dans **Administration > Lecture et conversion**. Déconseillé sur un NAS peu puissant.
 
 ## Feuille de route
 
@@ -242,6 +269,8 @@ L'administration du serveur reste accessible uniquement depuis le réseau de la 
 - [x] Interface web en français et en anglais
 - [x] Mises à jour automatiques signées
 - [x] Guide d'installation
+- [x] Paquet Synology
+- [x] Passage de l'intro et du générique
 - [ ] Captures d'écran
 - [ ] Nouvelles langues
 - [ ] Publication sur le Play Store
